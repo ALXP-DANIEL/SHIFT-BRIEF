@@ -3,6 +3,8 @@
 //   - MemoryStore otherwise (default; persisted on globalThis across dev HMR).
 // Both implement the same ShiftStore interface used by the API routes.
 
+import { Pool } from "pg";
+import { env } from "@/env";
 import { isSupabaseConfigured, sbRest } from "@/lib/supabase/server";
 import type {
   CombinedBrief,
@@ -353,14 +355,14 @@ function rowToTask(row: TaskRow): ShiftTask {
 
 class SupabaseStore implements ShiftStore {
   async roomExists(code: string): Promise<boolean> {
-    const rows = await sbRest<RoomRow[]>("shift_rooms", {
+    const rows = await sbRest<RoomRow[]>("sb_shift_rooms", {
       query: `code=eq.${encodeURIComponent(code)}&select=id&limit=1`,
     });
     return rows.length > 0;
   }
 
   async createRoom(input: CreateRoomInput): Promise<ShiftRoom> {
-    const rows = await sbRest<RoomRow[]>("shift_rooms", {
+    const rows = await sbRest<RoomRow[]>("sb_shift_rooms", {
       method: "POST",
       prefer: "return=representation",
       body: {
@@ -375,7 +377,7 @@ class SupabaseStore implements ShiftStore {
   }
 
   async getRoomByCode(code: string): Promise<ShiftRoom | null> {
-    const rows = await sbRest<RoomRow[]>("shift_rooms", {
+    const rows = await sbRest<RoomRow[]>("sb_shift_rooms", {
       query: `code=eq.${encodeURIComponent(code)}&select=*&limit=1`,
     });
     return rows[0] ? rowToRoom(rows[0]) : null;
@@ -383,7 +385,7 @@ class SupabaseStore implements ShiftStore {
 
   async getAdminPinHash(code: string): Promise<string | null> {
     const rows = await sbRest<Pick<RoomRow, "admin_pin_hash">[]>(
-      "shift_rooms",
+      "sb_shift_rooms",
       {
         query: `code=eq.${encodeURIComponent(code)}&select=admin_pin_hash&limit=1`,
       },
@@ -392,7 +394,7 @@ class SupabaseStore implements ShiftStore {
   }
 
   async setRoomStatus(shiftId: string, status: ShiftStatus): Promise<void> {
-    await sbRest("shift_rooms", {
+    await sbRest("sb_shift_rooms", {
       method: "PATCH",
       query: `id=eq.${shiftId}`,
       body: { status, updated_at: now() },
@@ -403,7 +405,7 @@ class SupabaseStore implements ShiftStore {
     shiftId: string,
     input: AddUpdateInput,
   ): Promise<WorkerUpdate> {
-    const rows = await sbRest<UpdateRow[]>("worker_updates", {
+    const rows = await sbRest<UpdateRow[]>("sb_worker_updates", {
       method: "POST",
       prefer: "return=representation",
       query: `select=${UPDATE_COLUMNS}`,
@@ -421,10 +423,10 @@ class SupabaseStore implements ShiftStore {
 
   async listUpdates(shiftId: string): Promise<WorkerUpdate[]> {
     const [rows, withAudio] = await Promise.all([
-      sbRest<UpdateRow[]>("worker_updates", {
+      sbRest<UpdateRow[]>("sb_worker_updates", {
         query: `shift_id=eq.${shiftId}&select=${UPDATE_COLUMNS}&order=created_at.asc`,
       }),
-      sbRest<Array<{ id: string }>>("worker_updates", {
+      sbRest<Array<{ id: string }>>("sb_worker_updates", {
         query: `shift_id=eq.${shiftId}&select=id&audio_data_url=not.is.null`,
       }),
     ]);
@@ -434,7 +436,7 @@ class SupabaseStore implements ShiftStore {
 
   async getUpdateAudio(updateId: string): Promise<string | null> {
     const rows = await sbRest<Array<{ audio_data_url: string | null }>>(
-      "worker_updates",
+      "sb_worker_updates",
       { query: `id=eq.${updateId}&select=audio_data_url&limit=1` },
     );
     return rows[0]?.audio_data_url ?? null;
@@ -444,7 +446,7 @@ class SupabaseStore implements ShiftStore {
     shiftId: string,
     result: CombinedBriefAIResult,
   ): Promise<CombinedBrief> {
-    const briefRows = await sbRest<BriefRow[]>("combined_briefs", {
+    const briefRows = await sbRest<BriefRow[]>("sb_combined_briefs", {
       method: "POST",
       prefer: "return=representation",
       body: {
@@ -459,14 +461,14 @@ class SupabaseStore implements ShiftStore {
     });
     const briefRow = briefRows[0];
 
-    await sbRest("shift_tasks", {
+    await sbRest("sb_shift_tasks", {
       method: "DELETE",
       query: `shift_id=eq.${shiftId}`,
     });
 
     let tasks: ShiftTask[] = [];
     if (result.tasks.length > 0) {
-      const taskRows = await sbRest<TaskRow[]>("shift_tasks", {
+      const taskRows = await sbRest<TaskRow[]>("sb_shift_tasks", {
         method: "POST",
         prefer: "return=representation",
         body: result.tasks.map((task) => ({
@@ -492,7 +494,7 @@ class SupabaseStore implements ShiftStore {
   }
 
   async getLatestBrief(shiftId: string): Promise<CombinedBrief | null> {
-    const rows = await sbRest<BriefRow[]>("combined_briefs", {
+    const rows = await sbRest<BriefRow[]>("sb_combined_briefs", {
       query: `shift_id=eq.${shiftId}&select=*&order=created_at.desc&limit=1`,
     });
     const row = rows[0];
@@ -509,14 +511,14 @@ class SupabaseStore implements ShiftStore {
   }
 
   async listTasks(shiftId: string): Promise<ShiftTask[]> {
-    const rows = await sbRest<TaskRow[]>("shift_tasks", {
+    const rows = await sbRest<TaskRow[]>("sb_shift_tasks", {
       query: `shift_id=eq.${shiftId}&select=*&order=created_at.asc`,
     });
     return rows.map(rowToTask);
   }
 
   async getTaskById(taskId: string): Promise<ShiftTask | null> {
-    const rows = await sbRest<TaskRow[]>("shift_tasks", {
+    const rows = await sbRest<TaskRow[]>("sb_shift_tasks", {
       query: `id=eq.${taskId}&select=*&limit=1`,
     });
     return rows[0] ? rowToTask(rows[0]) : null;
@@ -526,7 +528,7 @@ class SupabaseStore implements ShiftStore {
     taskId: string,
     status: TaskStatus,
   ): Promise<ShiftTask | null> {
-    const rows = await sbRest<TaskRow[]>("shift_tasks", {
+    const rows = await sbRest<TaskRow[]>("sb_shift_tasks", {
       method: "PATCH",
       query: `id=eq.${taskId}`,
       prefer: "return=representation",
@@ -536,10 +538,210 @@ class SupabaseStore implements ShiftStore {
   }
 }
 
-export const store: ShiftStore = isSupabaseConfigured()
-  ? new SupabaseStore()
-  : new MemoryStore();
+const globalForPg = globalThis as unknown as { sbPool?: Pool };
 
-export const storageBackend: "supabase" | "memory" = isSupabaseConfigured()
+function getPgPool(): Pool {
+  if (globalForPg.sbPool) return globalForPg.sbPool;
+  const url = env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not configured");
+  const parsed = new URL(url);
+  const isLocal = ["localhost", "127.0.0.1", "::1"].includes(parsed.hostname);
+  const sslDisabled = parsed.searchParams.get("sslmode") === "disable";
+  globalForPg.sbPool = new Pool({
+    connectionString: url,
+    max: 5,
+    ssl: !isLocal && !sslDisabled ? { rejectUnauthorized: false } : undefined,
+  });
+  return globalForPg.sbPool;
+}
+
+class PostgresStore implements ShiftStore {
+  async roomExists(code: string): Promise<boolean> {
+    const { rows } = await getPgPool().query(
+      "select id from sb_shift_rooms where code = $1 limit 1",
+      [code],
+    );
+    return rows.length > 0;
+  }
+
+  async createRoom(input: CreateRoomInput): Promise<ShiftRoom> {
+    const { rows } = await getPgPool().query<RoomRow>(
+      `insert into sb_shift_rooms (code, title, team_type, status, admin_pin_hash)
+       values ($1, $2, $3, 'open', $4)
+       returning *`,
+      [input.code, input.title, input.teamType, input.adminPinHash],
+    );
+    return rowToRoom(rows[0]);
+  }
+
+  async getRoomByCode(code: string): Promise<ShiftRoom | null> {
+    const { rows } = await getPgPool().query<RoomRow>(
+      "select * from sb_shift_rooms where code = $1 limit 1",
+      [code],
+    );
+    return rows[0] ? rowToRoom(rows[0]) : null;
+  }
+
+  async getAdminPinHash(code: string): Promise<string | null> {
+    const { rows } = await getPgPool().query<Pick<RoomRow, "admin_pin_hash">>(
+      "select admin_pin_hash from sb_shift_rooms where code = $1 limit 1",
+      [code],
+    );
+    return rows[0]?.admin_pin_hash ?? null;
+  }
+
+  async setRoomStatus(shiftId: string, status: ShiftStatus): Promise<void> {
+    await getPgPool().query(
+      "update sb_shift_rooms set status = $1, updated_at = $2 where id = $3",
+      [status, now(), shiftId],
+    );
+  }
+
+  async addUpdate(
+    shiftId: string,
+    input: AddUpdateInput,
+  ): Promise<WorkerUpdate> {
+    const { rows } = await getPgPool().query<UpdateRow>(
+      `insert into sb_worker_updates (shift_id, worker_name, role, transcript, audio_data_url, source)
+       values ($1, $2, $3, $4, $5, $6)
+       returning ${UPDATE_COLUMNS}`,
+      [
+        shiftId,
+        input.workerName,
+        input.role,
+        input.transcript,
+        input.audioDataUrl ?? null,
+        input.source,
+      ],
+    );
+    return rowToUpdate(rows[0], Boolean(input.audioDataUrl));
+  }
+
+  async listUpdates(shiftId: string): Promise<WorkerUpdate[]> {
+    const { rows } = await getPgPool().query<
+      UpdateRow & { has_audio: boolean }
+    >(
+      `select ${UPDATE_COLUMNS}, (audio_data_url is not null) as has_audio
+       from sb_worker_updates
+       where shift_id = $1
+       order by created_at asc`,
+      [shiftId],
+    );
+    return rows.map((row) => rowToUpdate(row, row.has_audio));
+  }
+
+  async getUpdateAudio(updateId: string): Promise<string | null> {
+    const { rows } = await getPgPool().query<{
+      audio_data_url: string | null;
+    }>("select audio_data_url from sb_worker_updates where id = $1 limit 1", [
+      updateId,
+    ]);
+    return rows[0]?.audio_data_url ?? null;
+  }
+
+  async saveBriefAndTasks(
+    shiftId: string,
+    result: CombinedBriefAIResult,
+  ): Promise<CombinedBrief> {
+    const pool = getPgPool();
+    const { rows: briefRows } = await pool.query<BriefRow>(
+      `insert into sb_combined_briefs (shift_id, brief_title, summary, risk_level, follow_up_message, ai_result_json, confidence)
+       values ($1, $2, $3, $4, $5, $6, $7)
+       returning *`,
+      [
+        shiftId,
+        result.briefTitle,
+        result.summary,
+        result.riskLevel,
+        result.followUpMessage,
+        JSON.stringify(result),
+        result.confidence,
+      ],
+    );
+    const briefRow = briefRows[0];
+
+    await pool.query("delete from sb_shift_tasks where shift_id = $1", [
+      shiftId,
+    ]);
+
+    const tasks: ShiftTask[] = [];
+    for (const task of result.tasks) {
+      const { rows } = await pool.query<TaskRow>(
+        `insert into sb_shift_tasks (shift_id, title, priority, owner, status, reason)
+         values ($1, $2, $3, $4, 'todo', $5)
+         returning *`,
+        [shiftId, task.title, task.priority, task.owner, task.reason],
+      );
+      if (rows[0]) tasks.push(rowToTask(rows[0]));
+    }
+
+    return assembleBrief({
+      id: briefRow.id,
+      shiftId,
+      result,
+      tasks,
+      createdAt: briefRow.created_at,
+      updatedAt: briefRow.updated_at,
+    });
+  }
+
+  async getLatestBrief(shiftId: string): Promise<CombinedBrief | null> {
+    const { rows } = await getPgPool().query<BriefRow>(
+      `select * from sb_combined_briefs
+       where shift_id = $1
+       order by created_at desc
+       limit 1`,
+      [shiftId],
+    );
+    const row = rows[0];
+    if (!row) return null;
+    const tasks = await this.listTasks(shiftId);
+    return assembleBrief({
+      id: row.id,
+      shiftId,
+      result: row.ai_result_json,
+      tasks,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    });
+  }
+
+  async listTasks(shiftId: string): Promise<ShiftTask[]> {
+    const { rows } = await getPgPool().query<TaskRow>(
+      "select * from sb_shift_tasks where shift_id = $1 order by created_at asc",
+      [shiftId],
+    );
+    return rows.map(rowToTask);
+  }
+
+  async getTaskById(taskId: string): Promise<ShiftTask | null> {
+    const { rows } = await getPgPool().query<TaskRow>(
+      "select * from sb_shift_tasks where id = $1 limit 1",
+      [taskId],
+    );
+    return rows[0] ? rowToTask(rows[0]) : null;
+  }
+
+  async updateTaskStatus(
+    taskId: string,
+    status: TaskStatus,
+  ): Promise<ShiftTask | null> {
+    const { rows } = await getPgPool().query<TaskRow>(
+      "update sb_shift_tasks set status = $1, updated_at = $2 where id = $3 returning *",
+      [status, now(), taskId],
+    );
+    return rows[0] ? rowToTask(rows[0]) : null;
+  }
+}
+
+const isDurable = Boolean(env.DATABASE_URL) || isSupabaseConfigured();
+
+export const store: ShiftStore = env.DATABASE_URL
+  ? new PostgresStore()
+  : isSupabaseConfigured()
+    ? new SupabaseStore()
+    : new MemoryStore();
+
+export const storageBackend: "supabase" | "memory" = isDurable
   ? "supabase"
   : "memory";

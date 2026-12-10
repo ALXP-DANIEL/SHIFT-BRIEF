@@ -5,6 +5,7 @@
 > **11. Current Progress**.
 
 ## 1. Product Goal
+
 ShiftBrief Live turns scattered worker voice/text shift updates into one clean
 team handover. A manager creates a shared shift room (short code + join link).
 Workers join from any device, enter name + role, and paste or speak a short
@@ -15,24 +16,30 @@ chat-ready follow-up message. Tasks become a trackable board. If AI is
 unavailable, an offline keyword parser produces the same shaped brief.
 
 ## 2. Current Confirmed Scope
+
 **Must-have**
+
 - `.ai/SHIFTBRIEF_TODO.md`, create room, room code/link, join room,
   submit transcript update, manager dashboard, polling + manual refresh,
   AI combined brief, fallback parser, extracted tasks, task status update,
   copy follow-up message, seed demo data.
 
 **Should-have**
+
 - Browser SpeechRecognition, risk badges, AI progress steps, update-feed
   animation, export brief as text, mobile + dark/light polish, dynamic OG.
 
 **Only-if-time-remains**
+
 - QR join, Supabase realtime, task filtering, shareable public brief link.
 
 **Explicitly excluded**
+
 - auth, payments, WhatsApp, calendar, payroll, attendance, full call
   recording, raw audio storage, complex team workspace, advanced permissions.
 
 ## 3. Current Repository Facts
+
 - Framework: **Next.js 16.2.9 (App Router)**, React 19.2, TypeScript 5.
   `params` is async (Promise) in pages and route handlers — always `await`.
 - Package manager: **npm** (package-lock.json present).
@@ -51,6 +58,7 @@ unavailable, an offline keyword parser produces the same shaped brief.
   `src/hooks`, `src/config`, `src/styles`.
 
 ## 4. Implementation Plan (execution order)
+
 1. State file (this file) + env keys + env validation + site config.
 2. lib: types, room-code, validation, ai-schema, prompts, ai client,
    fallback-parser, seed-data, format, store (memory + Supabase REST).
@@ -61,42 +69,45 @@ unavailable, an offline keyword parser produces the same shaped brief.
 7. README + lint + build verification.
 
 ## 5. File Checklist
-| File | Purpose | Status |
-|---|---|---|
-| .ai/SHIFTBRIEF_TODO.md | build state | done |
-| .env / .env.example | LiteLLM + Supabase keys | done |
-| src/env.ts | typed env (LiteLLM/Supabase optional) | done |
-| src/config/site.ts | rebrand to ShiftBrief Live | done |
-| src/lib/shiftbrief/types.ts | core types | done |
-| src/lib/shiftbrief/room-code.ts | code generator | done |
-| src/lib/shiftbrief/validation.ts | zod request schemas | done |
-| src/lib/shiftbrief/ai-schema.ts | zod AI output schema | done |
-| src/lib/shiftbrief/prompts.ts | system + user prompt builders | done |
-| src/lib/shiftbrief/ai.ts | server LiteLLM client | done |
-| src/lib/shiftbrief/fallback-parser.ts | offline keyword parser | done |
-| src/lib/shiftbrief/seed-data.ts | demo café shift | done |
-| src/lib/shiftbrief/format.ts | labels + brief-as-text | done |
-| src/lib/shiftbrief/store.ts | storage facade (memory/Supabase) | done |
-| src/lib/supabase/server.ts | Supabase REST client | done |
-| src/app/api/shifts/route.ts | POST create / demo seed | done |
-| src/app/api/shifts/[code]/route.ts | GET room bundle | done |
-| src/app/api/shifts/[code]/updates/route.ts | POST update | done |
-| src/app/api/shifts/[code]/analyze/route.ts | POST analyze | done |
-| src/app/api/tasks/[id]/route.ts | PATCH task status | done |
-| src/app/api/ai/health/route.ts | GET AI config status | done |
-| src/hooks/use-polling.ts | interval poller | done |
-| src/hooks/use-shift-room.ts | room data + poll | done |
-| src/hooks/use-speech-recognition.ts | speech enhancement | done |
-| src/components/ui/shadcn/* | input/textarea/label/badge/card/select | done |
-| src/components/shiftbrief/* | feature components | done |
-| src/app/page.tsx | Create page | done |
-| src/app/join/(page,[code]) | Join flow | done |
-| src/app/briefs/(page,[code]) | Manager dashboard | done |
-| src/app/tasks/(page,[code]) | Tasks board | done |
-| src/components/layouts/nav.tsx | Create/Join/Briefs/Tasks | done |
+
+| File                                       | Purpose                                | Status |
+| ------------------------------------------ | -------------------------------------- | ------ |
+| .ai/SHIFTBRIEF_TODO.md                     | build state                            | done   |
+| .env / .env.example                        | LiteLLM + Supabase keys                | done   |
+| src/env.ts                                 | typed env (LiteLLM/Supabase optional)  | done   |
+| src/config/site.ts                         | rebrand to ShiftBrief Live             | done   |
+| src/lib/shiftbrief/types.ts                | core types                             | done   |
+| src/lib/shiftbrief/room-code.ts            | code generator                         | done   |
+| src/lib/shiftbrief/validation.ts           | zod request schemas                    | done   |
+| src/lib/shiftbrief/ai-schema.ts            | zod AI output schema                   | done   |
+| src/lib/shiftbrief/prompts.ts              | system + user prompt builders          | done   |
+| src/lib/shiftbrief/ai.ts                   | server LiteLLM client                  | done   |
+| src/lib/shiftbrief/fallback-parser.ts      | offline keyword parser                 | done   |
+| src/lib/shiftbrief/seed-data.ts            | demo café shift                        | done   |
+| src/lib/shiftbrief/format.ts               | labels + brief-as-text                 | done   |
+| src/lib/shiftbrief/store.ts                | storage facade (memory/Supabase)       | done   |
+| src/lib/supabase/server.ts                 | Supabase REST client                   | done   |
+| src/app/api/shifts/route.ts                | POST create / demo seed                | done   |
+| src/app/api/shifts/[code]/route.ts         | GET room bundle                        | done   |
+| src/app/api/shifts/[code]/updates/route.ts | POST update                            | done   |
+| src/app/api/shifts/[code]/analyze/route.ts | POST analyze                           | done   |
+| src/app/api/tasks/[id]/route.ts            | PATCH task status                      | done   |
+| src/app/api/ai/health/route.ts             | GET AI config status                   | done   |
+| src/hooks/use-polling.ts                   | interval poller                        | done   |
+| src/hooks/use-shift-room.ts                | room data + poll                       | done   |
+| src/hooks/use-speech-recognition.ts        | speech enhancement                     | done   |
+| src/components/ui/shadcn/*                 | input/textarea/label/badge/card/select | done   |
+| src/components/shiftbrief/*                | feature components                     | done   |
+| src/app/page.tsx                           | Create page                            | done   |
+| src/app/join/(page,[code])                 | Join flow                              | done   |
+| src/app/briefs/(page,[code])               | Manager dashboard                      | done   |
+| src/app/tasks/(page,[code])                | Tasks board                            | done   |
+| src/components/layouts/nav.tsx             | Create/Join/Briefs/Tasks               | done   |
 
 ## 6. Data Model
+
 TypeScript source of truth: `src/lib/shiftbrief/types.ts`.
+
 - **TeamType**: cafe | retail | repair_shop | cleaning | event | warehouse | homestay | other
 - **ShiftStatus**: open | analyzing | brief_ready | closed
 - **UpdateSource**: speech | paste | seed
@@ -112,6 +123,7 @@ TypeScript source of truth: `src/lib/shiftbrief/types.ts`.
 - **CombinedBrief**: stored brief = AI result + tasks[] + ids/timestamps
 
 ## 7. API Routes
+
 - **POST /api/shifts** — create room `{title, teamType}` → `{ok,data:ShiftRoom}`.
   Body `{demo:true}` seeds the café demo room (room + 5 worker updates).
 - **GET /api/shifts/[code]** — `{ok,data:{room,updates,brief,tasks}}` (404 if no room).
@@ -123,7 +135,9 @@ TypeScript source of truth: `src/lib/shiftbrief/types.ts`.
 - **GET /api/ai/health** — `{ok,data:{configured,model}}`, no secret leakage.
 
 ## 8. Storage Strategy
+
 Facade in `src/lib/shiftbrief/store.ts` picks a backend at module load:
+
 - **Supabase REST** when `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` set
   (PostgREST via fetch + service role, server-only; tables in section 9 SQL).
 - **In-memory** otherwise (default). Persisted on `globalThis` so it survives
@@ -131,10 +145,11 @@ Facade in `src/lib/shiftbrief/store.ts` picks a backend at module load:
   local multi-device LAN demo (`npm run dev:lan`) work with zero setup.
   Note: in-memory does not persist across server restarts or scale across
   serverless instances — set Supabase env for durable/multi-instance hosting.
-Demo seed: `POST /api/shifts {demo:true}` (or "Demo Room" button). No raw audio
-is ever stored; only transcripts. No localStorage for shared shift data.
+  Demo seed: `POST /api/shifts {demo:true}` (or "Demo Room" button). No raw audio
+  is ever stored; only transcripts. No localStorage for shared shift data.
 
 ## 9. AI Behavior
+
 - Server-only call in `src/lib/shiftbrief/ai.ts` to an OpenAI-compatible
   chat-completions endpoint (LiteLLM). Never called from the client.
 - Env: `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`
@@ -145,6 +160,7 @@ is ever stored; only transcripts. No localStorage for shared shift data.
   `mode:"fallback"` with a UI warning. AI task status is always `todo`.
 
 ## 10. Multi-device Recording Logic
+
 - Workers record/type separately on their own devices.
 - They join the same shift room via code or link (`/join/[code]`).
 - Each device POSTs its own transcript to `/api/shifts/[code]/updates`.
@@ -154,6 +170,7 @@ is ever stored; only transcripts. No localStorage for shared shift data.
   paste/typed transcript is primary, SpeechRecognition is an enhancement.
 
 ## 11. Current Progress
+
 - [x] State file
 - [x] Env + validation + site config
 - [x] lib layer
@@ -165,6 +182,7 @@ is ever stored; only transcripts. No localStorage for shared shift data.
 - [ ] Blocked: none
 
 ## 12. Decisions Made
+
 - **No Supabase credentials available + failure-test rule** → ship a storage
   facade that works in-memory by default and upgrades to Supabase REST via env.
   This delivers a finished, demoable flow immediately without provisioning.
@@ -189,6 +207,7 @@ is ever stored; only transcripts. No localStorage for shared shift data.
   matching the existing `button.tsx` conventions (offline-safe, no CLI/network).
 
 ## 13. Known Issues / Blockers
+
 - **LiteLLM key budget exhausted.** The provided key reports `budget_exceeded`
   (cost 25.14 / max 25.0) → HTTP 429 on every AI call. The AI integration code
   is correct (it authenticates and parses responses); the app automatically uses
@@ -201,6 +220,7 @@ is ever stored; only transcripts. No localStorage for shared shift data.
   Mitigated: transcript textarea is always primary and editable.
 
 ## 14. Commands Run
+
 - `npx biome check src` → clean (74 files, 0 errors/warnings).
 - `npm run build` → success (compiled, TypeScript passed, 15 routes, no conflict).
 - Runtime smoke test (dev server on :3000):
@@ -213,6 +233,7 @@ is ever stored; only transcripts. No localStorage for shared shift data.
   - All pages (/ /join /briefs /tasks + [code] variants) → HTTP 200 ✓
 
 ## 15. Handoff Summary
+
 - **What changed**: Full ShiftBrief Live MVP implemented end to end.
 - **Files modified/created**: see section 5 checklist.
 - **What works now**: create room → share code → join from any device →

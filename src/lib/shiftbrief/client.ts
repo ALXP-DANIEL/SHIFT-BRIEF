@@ -20,7 +20,7 @@ async function readJson<T>(response: Response): Promise<T> {
     | ({ ok: boolean; error?: string } & Record<string, unknown>)
     | null;
 
-  if (!payload || payload.ok !== true) {
+  if (payload?.ok !== true) {
     throw new Error(payload?.error ?? `Request failed (${response.status})`);
   }
   return payload as T;

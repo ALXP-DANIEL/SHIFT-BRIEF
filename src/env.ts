@@ -15,8 +15,10 @@ export const env = createEnv({
     // Optional. Only some providers/models accept it (e.g. Gemini needs "none"
     // to disable thinking; Groq's models reject it). Omit unless required.
     AI_REASONING_EFFORT: z.string().min(1).optional(),
-    // Supabase (optional). When both are present, storage switches from
-    // in-memory to durable Supabase REST storage.
+    // Supabase / Postgres (optional). When DATABASE_URL or SUPABASE_URL +
+    // SUPABASE_SERVICE_ROLE_KEY are present, storage switches from in-memory
+    // to durable Postgres/Supabase storage.
+    DATABASE_URL: z.string().min(1).optional(),
     SUPABASE_URL: z.string().url().optional(),
     SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   },
@@ -32,6 +34,7 @@ export const env = createEnv({
     AI_REASONING_EFFORT: process.env.AI_REASONING_EFFORT,
     SUPABASE_URL: process.env.SUPABASE_URL,
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    DATABASE_URL: process.env.DATABASE_URL,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   },
   emptyStringAsUndefined: true,

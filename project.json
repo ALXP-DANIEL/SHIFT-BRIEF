@@ -1,0 +1,35 @@
+{
+  "slug": "shiftbrief",
+  "title": "ShiftBrief Live",
+  "type": "AI Web App",
+  "category": "Team Handover",
+  "summary": "Turn scattered worker voice updates into one clean team handover with AI-extracted tasks and risk levels.",
+  "overview": "ShiftBrief Live creates a shared shift room where workers join from any phone or laptop and submit short typed or spoken updates. The app merges every update into a structured shift summary, prioritized tasks with owners, risk level, next-shift checklist, and a chat-ready follow-up message — backed by OpenAI-compatible AI with an offline keyword fallback parser and durable Supabase PostgreSQL storage.",
+  "year": "2026",
+  "spotlight": true,
+  "thumbnail": "./metadata/picture/cover-thumbnail-safe.jpeg",
+  "spotlightImage": "./metadata/picture/cover-spotlight-safe.jpeg",
+  "profileImage": "./metadata/picture/profile-cover-v2.jpeg",
+  "profileSummary": "Voice updates to clean handovers.",
+  "techStack": [
+    "Next.js 16",
+    "React 19",
+    "TypeScript",
+    "Tailwind CSS 4",
+    "PostgreSQL",
+    "Supabase",
+    "dnd-kit",
+    "Motion",
+    "Vercel"
+  ],
+  "highlights": [
+    "Shared shift rooms with short room codes, QR/link joining, and optional manager PIN protection.",
+    "Voice-to-text capture via Web Speech API alongside typed/pasted worker updates.",
+    "AI-synthesized combined brief with prioritized tasks, risk level, and offline keyword fallback parser.",
+    "Drag-and-drop task board (To Do, In Progress, Done) persisted in shared Supabase PostgreSQL (sb_* tables)."
+  ],
+  "actions": {
+    "open": "https://shiftbrief.alifdaniel.dpdns.org",
+    "github": "https://github.com/ALXP-DANIEL/SHIFT-BRIEF"
+  }
+}

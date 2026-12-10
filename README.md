@@ -152,14 +152,14 @@ The app switches backends automatically based on env — no code changes needed.
 
 ## API
 
-| Method | Route | Purpose |
-|---|---|---|
-| POST | `/api/shifts` | Create a room (`{title, teamType}`) or seed the demo (`{demo:true}`) |
-| GET | `/api/shifts/[code]` | Room + updates + latest brief + tasks |
-| POST | `/api/shifts/[code]/updates` | Submit a worker update |
-| POST | `/api/shifts/[code]/analyze` | Generate the combined brief (AI → fallback) |
-| PATCH | `/api/tasks/[id]` | Update a task's status |
-| GET | `/api/ai/health` | AI + storage configuration status |
+| Method | Route                        | Purpose                                                              |
+| ------ | ---------------------------- | -------------------------------------------------------------------- |
+| POST   | `/api/shifts`                | Create a room (`{title, teamType}`) or seed the demo (`{demo:true}`) |
+| GET    | `/api/shifts/[code]`         | Room + updates + latest brief + tasks                                |
+| POST   | `/api/shifts/[code]/updates` | Submit a worker update                                               |
+| POST   | `/api/shifts/[code]/analyze` | Generate the combined brief (AI → fallback)                          |
+| PATCH  | `/api/tasks/[id]`            | Update a task's status                                               |
+| GET    | `/api/ai/health`             | AI + storage configuration status                                    |
 
 ## Notes
 

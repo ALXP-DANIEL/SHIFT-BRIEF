@@ -1,10 +1,8 @@
--- ShiftBrief Live schema. Accessed server-only via the service-role key, which
--- bypasses RLS. RLS is enabled with no policies so the public anon API cannot
--- read or write these tables.
+-- ShiftBrief Live schema (sb_* prefix for shared Supabase Postgres).
 
 create extension if not exists pgcrypto;
 
-create table if not exists shift_rooms (
+create table if not exists sb_shift_rooms (
   id uuid primary key default gen_random_uuid(),
   code text unique not null,
   title text not null,
@@ -15,9 +13,9 @@ create table if not exists shift_rooms (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists worker_updates (
+create table if not exists sb_worker_updates (
   id uuid primary key default gen_random_uuid(),
-  shift_id uuid not null references shift_rooms(id) on delete cascade,
+  shift_id uuid not null references sb_shift_rooms(id) on delete cascade,
   worker_name text not null,
   role text not null,
   transcript text not null,
@@ -26,9 +24,9 @@ create table if not exists worker_updates (
   created_at timestamptz not null default now()
 );
 
-create table if not exists combined_briefs (
+create table if not exists sb_combined_briefs (
   id uuid primary key default gen_random_uuid(),
-  shift_id uuid not null references shift_rooms(id) on delete cascade,
+  shift_id uuid not null references sb_shift_rooms(id) on delete cascade,
   brief_title text not null,
   summary text not null,
   risk_level text not null,
@@ -39,9 +37,9 @@ create table if not exists combined_briefs (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists shift_tasks (
+create table if not exists sb_shift_tasks (
   id uuid primary key default gen_random_uuid(),
-  shift_id uuid not null references shift_rooms(id) on delete cascade,
+  shift_id uuid not null references sb_shift_rooms(id) on delete cascade,
   title text not null,
   priority text not null default 'medium',
   owner text,
@@ -51,12 +49,7 @@ create table if not exists shift_tasks (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists idx_shift_rooms_code on shift_rooms (code);
-create index if not exists idx_worker_updates_shift_id on worker_updates (shift_id);
-create index if not exists idx_combined_briefs_shift_id on combined_briefs (shift_id);
-create index if not exists idx_shift_tasks_shift_id on shift_tasks (shift_id);
-
-alter table shift_rooms enable row level security;
-alter table worker_updates enable row level security;
-alter table combined_briefs enable row level security;
-alter table shift_tasks enable row level security;
+create index if not exists idx_sb_shift_rooms_code on sb_shift_rooms (code);
+create index if not exists idx_sb_worker_updates_shift_id on sb_worker_updates (shift_id);
+create index if not exists idx_sb_combined_briefs_shift_id on sb_combined_briefs (shift_id);
+create index if not exists idx_sb_shift_tasks_shift_id on sb_shift_tasks (shift_id);
