@@ -41,7 +41,7 @@ export async function generateHeadlineWithAI(context: string): Promise<string> {
       body: JSON.stringify({
         model: env.AI_MODEL,
         temperature: 0.65,
-        max_tokens: 120,
+        max_tokens: 512,
         ...reasoning,
         messages: [
           {
@@ -88,7 +88,7 @@ export async function generatePulseWithAI(
       body: JSON.stringify({
         model: env.AI_MODEL,
         temperature: 0.2,
-        max_tokens: 300,
+        max_tokens: 1024,
         ...reasoning,
         response_format: { type: "json_object" },
         messages: [
@@ -180,7 +180,7 @@ export async function generateBriefWithAI(
       body: JSON.stringify({
         model: env.AI_MODEL,
         temperature: 0.2,
-        max_tokens: 2048,
+        max_tokens: 4096,
         ...reasoning,
         response_format: { type: "json_object" },
         messages: [
